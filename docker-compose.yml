@@ -1,0 +1,15 @@
+﻿version: '3.8'
+
+services:
+  cli-app:
+    build: .
+    container_name: osto-cli-login
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    volumes:
+      - sqlite_data:/data
+    environment:
+      - DB_PATH=/data/cli_login.db
+
+volumes:
+  sqlite_data:
