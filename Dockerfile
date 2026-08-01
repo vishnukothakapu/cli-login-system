@@ -1,31 +1,36 @@
+# ── Build stage 
 FROM golang:alpine AS builder
 
-# Install build dependencies (needed for sqlite3 cgo)
+# gcc + musl-dev are required for CGO (go-sqlite3 uses C under the hood)
 RUN apk add --no-cache gcc musl-dev
 
 WORKDIR /app
 
-# Download dependencies
+# Download dependencies first — cached unless go.mod/go.sum change
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Copy source code
+# Copy source and build a fully static binary
 COPY . .
+RUN CGO_ENABLED=1 GOOS=linux \
+    go build -a \
+    -ldflags '-extldflags "-static"' \
+    -o cli-login-app \
+    ./cmd/main.go
 
-# Build the application with CGO enabled (required for sqlite3)
-RUN CGO_ENABLED=1 GOOS=linux go build -a -ldflags '-extldflags "-static"' -o cli-login-app ./cmd/main.go
-
-# Final stage
-FROM alpine:latest
+# ── Runtime stage
+FROM alpine:3.19
 
 WORKDIR /app
 
-# Copy the binary from the builder stage
+# Copy the compiled binary from the builder
 COPY --from=builder /app/cli-login-app .
 
-# Create directory for SQLite database
+# Directory for the persistent SQLite database (mounted as a volume)
 RUN mkdir -p /data
 ENV DB_PATH=/data/cli_login.db
 
-# Command to run the executable
+# Session timeout in minutes (override with -e SESSION_TIMEOUT_MINUTES=60)
+ENV SESSION_TIMEOUT_MINUTES=30
+
 ENTRYPOINT ["./cli-login-app"]

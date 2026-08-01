@@ -1,0 +1,25 @@
+# Build artifacts
+cli-login-app
+*.exe
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# Readline history
+*.tmp
+
+# Go test cache / coverage
+coverage.out
+*.test
+
+# IDE / Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,15 +1,15 @@
-﻿version: '3.8'
-
 services:
   cli-app:
     build: .
     container_name: osto-cli-login
-    stdin_open: true # docker run -i
-    tty: true        # docker run -t
+    stdin_open: true   # Keep STDIN open (-i flag equivalent)
+    tty: true          # Allocate a TTY (-t flag equivalent)
     volumes:
-      - sqlite_data:/data
+      - sqlite_data:/data   # Persist the SQLite database across restarts
     environment:
       - DB_PATH=/data/cli_login.db
+      - SESSION_TIMEOUT_MINUTES=30   # Override to change session duration
 
 volumes:
   sqlite_data:
+    driver: local
